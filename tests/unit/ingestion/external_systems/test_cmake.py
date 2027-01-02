@@ -176,6 +176,18 @@ def test_hash_inside_string_is_not_a_comment(tmp_path):
     assert [r.name for r in cmake.parse(cml, tmp_path)] == ["Boost", "OpenSSL"]
 
 
+def test_an_escaped_quote_does_not_start_a_string(tmp_path):
+    text = r"""
+        add_definitions(-DV=\"1.0\") # old
+        set(SUFFIX ")")
+        # add_executable(ghost g.c)
+        message(STATUS "done")
+    """
+    assert "ghost" not in cmake._strip_comments(text)
+    cml = _write(tmp_path, "CMakeLists.txt", text)
+    assert "ghost" not in [t.name for t in cmake.parse_cmake_lists(cml, repo_root=tmp_path).targets]
+
+
 def test_bracket_comments_of_any_length_are_skipped(tmp_path):
     cml = _write(tmp_path, "CMakeLists.txt", """
         #[[ find_package(Boost) ]] find_package(ZLIB)

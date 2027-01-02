@@ -95,10 +95,12 @@ class CMakeFile:
 # Tokenising / command extraction
 # ---------------------------------------------------------------------------
 
-# A quoted string, or a CMake comment outside one: a bracket comment
-# (``#[[ ... ]]``, ``#[=[ ... ]=]``) or ``# ...`` to end-of-line.
+# An escape sequence, a quoted string, or a CMake comment outside one: a
+# bracket comment (``#[[ ... ]]``, ``#[=[ ... ]=]``) or ``# ...`` to
+# end-of-line. The escape comes first so an unquoted ``\"`` or ``\#`` is
+# kept as it is and does not open a string or a comment.
 _STRING_OR_COMMENT_RE = re.compile(
-    r'"(?:\\.|[^"\\])*"|#\[(=*)\[.*?\]\1\]|#[^\n]*', re.DOTALL
+    r'\\.|"(?:\\.|[^"\\])*"|#\[(=*)\[.*?\]\1\]|#[^\n]*', re.DOTALL
 )
 
 # Command extractor: NAME ( ARGS )  — CMake commands are case-insensitive.
